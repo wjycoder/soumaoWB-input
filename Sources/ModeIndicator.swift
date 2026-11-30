@@ -5,6 +5,20 @@ private final class ModePanel: NSPanel {
  override var canBecomeMain: Bool { false }
 }
 
+private final class ModeBackgroundView: NSView {
+ override var isOpaque: Bool { false }
+ override func draw(_ dirtyRect: NSRect) {
+  // Draw only the rounded shape. A visual-effect backing can introduce an
+  // opaque rectangle outside its clipped layer on some system configurations.
+  NSColor.windowBackgroundColor.withAlphaComponent(0.94).setFill()
+  NSBezierPath(roundedRect: bounds, xRadius: 14, yRadius: 14).fill()
+ }
+ override func viewDidChangeEffectiveAppearance() {
+  super.viewDidChangeEffectiveAppearance()
+  needsDisplay = true
+ }
+}
+
 /// Brief, non-interactive on-screen feedback; never creates a menu-bar item.
 final class ModeIndicator {
  static let shared = ModeIndicator()
@@ -23,12 +37,7 @@ final class ModeIndicator {
   panel.backgroundColor = .clear
   panel.hasShadow = true
   panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-  let background = NSVisualEffectView(frame: panel.contentView!.bounds)
-  background.material = .hudWindow
-  background.state = .active
-  background.wantsLayer = true
-  background.layer?.cornerRadius = 14
-  background.layer?.masksToBounds = true
+  let background = ModeBackgroundView(frame: panel.contentView!.bounds)
   label.font = .systemFont(ofSize: 24, weight: .medium)
   label.alignment = .center
   label.translatesAutoresizingMaskIntoConstraints = false

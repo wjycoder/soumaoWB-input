@@ -1,0 +1,390 @@
+diff --git a/README.md b/README.md
+index 4a1a85e..4ea6688 100644
+--- a/README.md
++++ b/README.md
+@@ -1,10 +1,10 @@
+-# 搜猫五笔 1.3.3
++# 搜猫五笔 1.3.4
+ 
+ 完全离线、独立开发的 macOS 原生五笔输入法。支持 macOS 14 及更新版本，安装包同时包含 Apple Silicon 与 Intel 可执行代码。
+ 
+ ## 安装与添加
+ 
+-1. 双击本目录的 **搜猫五笔-1.3.3.pkg**，按安装器提示安装，系统会要求管理员授权。
++1. 双击本目录的 **搜猫五笔-1.3.4.pkg**，按安装器提示安装，系统会要求管理员授权。
+    升级前先切换到其他输入法，安装完成后注销并重新登录，以加载新版进程；个人词库会保留。
+ 2. 打开 **系统设置 → 键盘 → 文本输入 → 编辑 → ＋ → 简体中文**，选择“搜猫五笔”并添加。
+ 3. 从菜单栏输入法菜单切换到搜猫五笔。如果没有出现，请注销当前账户后重新登录，再添加。
+@@ -12,9 +12,9 @@
+ 
+ 安装位置：`/Library/Input Methods/SoumaoWubi.app`。安装器只尝试注册输入源，不自动切换当前输入法。应用为本地 ad-hoc 签名，安装包未使用 Developer ID 签名，也未进行 Apple 公证。若 macOS 拦截，按“系统设置 → 隐私与安全性”中系统提供的允许打开流程处理。
+ 
+-## 1.3.3 修复与改进
++## 1.3.4 修复与改进
+ 
+-中文候选窗提高显示层级，避免被应用浮窗遮挡，并保持输入焦点在当前应用。词库管理的来源列统一显示“基础词库”；关于页、安装说明和内置词库同步清理旧品牌文案。详见 [1.3.3 验收记录](docs/验收记录-1.3.3.md)。
++候选窗在有上一页时显示左三角 `◀`，有下一页时显示右三角 `▶`；单页不显示三角。继续使用原有翻页快捷键。中英文切换状态窗使用四角透明的圆角背景，避免圆角外出现白色底框。详见 [1.3.4 验收记录](docs/验收记录-1.3.4.md)。
+ 
+ ## 既有 SecureCRT 兼容性修复
+ 
+@@ -69,8 +69,8 @@ bash scripts/test.sh
+ 
+ ## 验证范围
+ 
+-1.3.3 已通过：51 项核心行为、78 项输入策略、22 项真实 IMK 控制器与记录客户端的边界检查、30 项前缀与拼音集成、75 项 z 通配检查、51 项 AppKit 控件检查，共 307 项；系统级网络拒绝自检、双架构构建、签名及安装包展开校验也通过。候选窗测试实际创建重叠高层浮窗，通过 Window Server 的窗口顺序核对置顶、隐藏和再次显示，并检查不抢输入焦点。
++本次验证结果、测试数量、安装包版本与校验值见 [1.3.4 验收记录](docs/验收记录-1.3.4.md)。验证包括核心输入行为、真实 IMK 控制器分页、AppKit 控件布局、中英文状态窗明暗模式透明像素、系统级网络拒绝、双架构构建和安装包展开校验。
+ 
+-既有 1.3.1 曾在本机 SecureCRT 9.5.1（Qt 6.5）中验证接收端完整收到“输入abcxyz123”，见 [1.3.1 验收记录](docs/验收记录-1.3.1.md)。本次未执行管理员安装、注销重登录或各宿主应用与全屏 Space 的实机输入验收。升级请按上面的步骤注销并重新登录；本次证据见 [1.3.3 验收记录](docs/验收记录-1.3.3.md)。
++既有 1.3.1 曾在本机 SecureCRT 9.5.1（Qt 6.5）中验证接收端完整收到“输入abcxyz123”，见 [1.3.1 验收记录](docs/验收记录-1.3.1.md)。本次未执行管理员安装、注销重登录或各宿主应用与全屏 Space 的实机输入验收。升级请按上面的步骤注销并重新登录。
+ 
+ 卸载时，先在系统设置中移除“搜猫五笔”，然后删除安装目录的 app；个人词库可以单独保留备份。
+diff --git a/Resources/Distribution.xml b/Resources/Distribution.xml
+index 3b15567..8e71c7e 100644
+--- a/Resources/Distribution.xml
++++ b/Resources/Distribution.xml
+@@ -18,5 +18,5 @@
+     <choice id="com.soumao.inputmethod.Wubi.pkg" title="搜猫五笔输入法" visible="false">
+         <pkg-ref id="com.soumao.inputmethod.Wubi.pkg"/>
+     </choice>
+-    <pkg-ref id="com.soumao.inputmethod.Wubi.pkg" version="1.3.3" onConclusion="none">SoumaoWubi-component.pkg</pkg-ref>
++    <pkg-ref id="com.soumao.inputmethod.Wubi.pkg" version="1.3.4" onConclusion="none">SoumaoWubi-component.pkg</pkg-ref>
+ </installer-gui-script>
+diff --git a/Resources/Info.plist b/Resources/Info.plist
+index 5a4445c..f02ef29 100644
+--- a/Resources/Info.plist
++++ b/Resources/Info.plist
+@@ -10,8 +10,8 @@
+     <key>CFBundleIdentifier</key><string>com.soumao.inputmethod.Wubi</string>
+     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+     <key>CFBundlePackageType</key><string>APPL</string>
+-    <key>CFBundleShortVersionString</key><string>1.3.3</string>
+-    <key>CFBundleVersion</key><string>6</string>
++    <key>CFBundleShortVersionString</key><string>1.3.4</string>
++    <key>CFBundleVersion</key><string>7</string>
+     <key>CFBundleIconFile</key><string>Soumao.icns</string>
+     <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+     <key>LSMinimumSystemVersion</key><string>14.0</string>
+diff --git a/Resources/Installer/ReadMe.html b/Resources/Installer/ReadMe.html
+index 6ebb849..6ecc300 100644
+--- a/Resources/Installer/ReadMe.html
++++ b/Resources/Installer/ReadMe.html
+@@ -15,7 +15,7 @@ li { margin-bottom: 6px; }
+ </head>
+ <body>
+ <h1>搜猫五笔</h1>
+-<p class="subtitle">1.3.3 · macOS 14 或更高版本 · Apple 芯片与 Intel Mac</p>
++<p class="subtitle">1.3.4 · macOS 14 或更高版本 · Apple 芯片与 Intel Mac</p>
+ <p>独立构建的五笔输入法，内置离线基础词库，应用与输入引擎为独立实现。</p>
+ <h2>完全离线</h2>
+ <p>应用在本机完成编码查询、候选选择和词库管理，运行时禁止网络访问。无需登录账号，不提供云同步、联网更新或遥测。安装包已包含词库，安装和使用无需下载任何组件。</p>
+@@ -26,8 +26,8 @@ li { margin-bottom: 6px; }
+ <li>如果列表中尚未出现“搜猫五笔”，请注销并重新登录，再打开上述设置。系统版本不同，设置名称可能略有差异。</li>
+ <li>从菜单栏输入法菜单选择“搜猫五笔”开始使用。安装程序只注册输入源，不会自动启用输入法或切换当前输入法。</li>
+ </ol>
+-<h2>1.3.3 修复与改进</h2>
+-<p>提高中文候选窗的显示层级，避免候选被应用浮窗遮挡，保持输入焦点在当前应用。词库管理的内置来源统一显示为“基础词库”，同时清理关于页、安装说明和内置词库中的旧品牌文案。</p>
++<h2>1.3.4 修复与改进</h2>
++<p>候选窗在有上一页、下一页时分别显示左、右三角提示，单页不显示。中英文切换状态窗改用透明圆角背景，去除圆角外的白色底框；保持短暂显示、不抢输入焦点。</p>
+ <h2>输入功能</h2>
+ <p>五笔模式下，z 不直接上屏，可代替任意一位 a–y 编码。例如 sz 可查到械(sa)、林(ss)、枯(sd)；支持任意位置及多个 z。同长度匹配优先，再显示较长编码的联想候选；通配候选显示实际编码。含 z 的四码等待手动选词，不触发唯一候选自动上屏。英文及临时拼音中的 z 用法不变。</p>
+ <p>Shift 在有编码时直接上屏原始编码并切到英文，无编码时切换中英文；切换时屏幕短暂显示“中文”或“ABC”，不再显示常驻菜单栏状态。标点跟随当前模式。候选窗每页横排 5 个词，支持编码前缀联想，联想及通配候选显示括号编码。用 [ / ]（【 / 】）、- / = 翻页，分号选择当前页第二词。中文斜杠输出顿号，数字后的句点单次输出英文点。</p>
+diff --git a/Sources/CandidatePanel.swift b/Sources/CandidatePanel.swift
+index 5527fc0..b9a03f1 100644
+--- a/Sources/CandidatePanel.swift
++++ b/Sources/CandidatePanel.swift
+@@ -27,7 +27,8 @@ final class CandidatePanel {
+   panel.contentView = stack
+  }
+  func hide() { panel.orderOut(nil); selection = nil }
+- func show(candidates: [InputCandidate], anchor: NSRect, selection: @escaping (Int) -> Void) {
++ func show(candidates: [InputCandidate], hasPreviousPage: Bool = false, hasNextPage: Bool = false,
++           anchor: NSRect, selection: @escaping (Int) -> Void) {
+   guard !candidates.isEmpty else { hide(); return }
+   self.selection = selection
+   for view in stack.arrangedSubviews { stack.removeArrangedSubview(view); view.removeFromSuperview() }
+@@ -48,7 +49,20 @@ final class CandidatePanel {
+    button.setAccessibilityIdentifier("soumao.candidate.\(index + 1)")
+    buttons.append(button)
+   }
+-  let spacing = CGFloat(buttons.count - 1) * stack.spacing + 24
++  func pageIndicator(_ title: String, label: String, identifier: String) -> NSTextField {
++   let indicator = NSTextField(labelWithString: title)
++   indicator.font = .systemFont(ofSize: 12)
++   indicator.textColor = .secondaryLabelColor
++   indicator.alignment = .center
++   indicator.setAccessibilityLabel(label)
++   indicator.setAccessibilityIdentifier(identifier)
++   indicator.widthAnchor.constraint(equalToConstant: 14).isActive = true
++   return indicator
++  }
++  let previous = hasPreviousPage ? pageIndicator("◀", label: "有上一页", identifier: "soumao.page.previous") : nil
++  let next = hasNextPage ? pageIndicator("▶", label: "有下一页", identifier: "soumao.page.next") : nil
++  let indicatorCount = (hasPreviousPage ? 1 : 0) + (hasNextPage ? 1 : 0)
++  let spacing = CGFloat(buttons.count + indicatorCount - 1) * stack.spacing + 24 + CGFloat(indicatorCount) * 14
+   let available = max(1, bounds.width - spacing)
+   let naturalWidths = buttons.map { $0.intrinsicContentSize.width + 4 }
+   // Allocate spare width to long phrases without letting the window leave screen.
+@@ -59,10 +73,12 @@ final class CandidatePanel {
+    widths[index] = min(naturalWidths[index], remaining / CGFloat(unassigned))
+    remaining -= widths[index]
+   }
++  if let previous { stack.addArrangedSubview(previous) }
+   for (index, button) in buttons.enumerated() {
+    button.widthAnchor.constraint(equalToConstant: widths[index]).isActive = true
+    stack.addArrangedSubview(button)
+   }
++  if let next { stack.addArrangedSubview(next) }
+   let width = min(bounds.width, widths.reduce(0, +) + spacing)
+   let height: CGFloat = 44
+   let x = max(bounds.minX, min(anchor.minX, bounds.maxX - width))
+diff --git a/Sources/InputController.swift b/Sources/InputController.swift
+index aebdcd8..76cf5ee 100644
+--- a/Sources/InputController.swift
++++ b/Sources/InputController.swift
+@@ -71,8 +71,11 @@ final class SoumaoInputController: IMKInputController {
+   var rect = NSRect.zero
+   _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &rect)
+   if rect == .zero { rect = NSRect(origin: NSEvent.mouseLocation, size: NSSize(width: 1, height: 20)) }
+-  let candidates = Array(matches(for: code).dropFirst(input.composition.page * input.composition.pageSize).prefix(input.composition.pageSize))
+-  panel.show(candidates: candidates, anchor: rect) { [weak self] number in
++  let matches = matches(for: code)
++  let offset = input.composition.page * input.composition.pageSize
++  let candidates = Array(matches.dropFirst(offset).prefix(input.composition.pageSize))
++  panel.show(candidates: candidates, hasPreviousPage: input.composition.page > 0,
++             hasNextPage: offset + input.composition.pageSize < matches.count, anchor: rect) { [weak self] number in
+    guard let self, let client = self.lastClient else { return }
+    let lookup = self.currentLookup()
+    let result = self.input.select(.digit(number), lookup: lookup)
+diff --git a/Sources/ModeIndicator.swift b/Sources/ModeIndicator.swift
+index 6e4c2b7..d047995 100644
+--- a/Sources/ModeIndicator.swift
++++ b/Sources/ModeIndicator.swift
+@@ -5,6 +5,20 @@ private final class ModePanel: NSPanel {
+  override var canBecomeMain: Bool { false }
+ }
+ 
++private final class ModeBackgroundView: NSView {
++ override var isOpaque: Bool { false }
++ override func draw(_ dirtyRect: NSRect) {
++  // Draw only the rounded shape. A visual-effect backing can introduce an
++  // opaque rectangle outside its clipped layer on some system configurations.
++  NSColor.windowBackgroundColor.withAlphaComponent(0.94).setFill()
++  NSBezierPath(roundedRect: bounds, xRadius: 14, yRadius: 14).fill()
++ }
++ override func viewDidChangeEffectiveAppearance() {
++  super.viewDidChangeEffectiveAppearance()
++  needsDisplay = true
++ }
++}
++
+ /// Brief, non-interactive on-screen feedback; never creates a menu-bar item.
+ final class ModeIndicator {
+  static let shared = ModeIndicator()
+@@ -23,12 +37,7 @@ final class ModeIndicator {
+   panel.backgroundColor = .clear
+   panel.hasShadow = true
+   panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+-  let background = NSVisualEffectView(frame: panel.contentView!.bounds)
+-  background.material = .hudWindow
+-  background.state = .active
+-  background.wantsLayer = true
+-  background.layer?.cornerRadius = 14
+-  background.layer?.masksToBounds = true
++  let background = ModeBackgroundView(frame: panel.contentView!.bounds)
+   label.font = .systemFont(ofSize: 24, weight: .medium)
+   label.alignment = .center
+   label.translatesAutoresizingMaskIntoConstraints = false
+diff --git a/Sources/Preferences.swift b/Sources/Preferences.swift
+index a1dc797..dc16ec4 100644
+--- a/Sources/Preferences.swift
++++ b/Sources/Preferences.swift
+@@ -150,7 +150,7 @@ final class PreferencesController: NSWindowController, NSTableViewDataSource, NS
+         let (view, stack) = page()
+         stack.addArrangedSubview(heading("搜猫五笔", size: 28))
+         stack.addArrangedSubview(note("独立开发的 macOS 原生五笔输入法"))
+-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.3"
++        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.4"
+         stack.addArrangedSubview(note("版本 \(version) · 完全离线"))
+         addSpace(16, to: stack)
+         stack.addArrangedSubview(heading("你的词库，由你决定", size: 16))
+diff --git a/Tests/ClientTests.swift b/Tests/ClientTests.swift
+index 3af1c63..94342e6 100644
+--- a/Tests/ClientTests.swift
++++ b/Tests/ClientTests.swift
+@@ -74,6 +74,62 @@ final class RecordingClient: NSObject, IMKTextInput {
+   let mouse = NSEvent.mouseEvent(with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)!
+   check(!controller.handle(mouse, client: client), "mouse is passed through without key-only access")
+   controller.deactivateServer(client)
++  let fixture = temp.appendingPathComponent("paging.tsv")
++  let rows = [("a", 12), ("b", 5), ("c", 10)].flatMap { code, count in
++   (1...count).map { "\(code)\t候选\($0)\t\($0)\tfull" }
++  }
++  try ("code\tword\trank\tkind\n" + rows.joined(separator: "\n")).write(to: fixture, atomically: true, encoding: .utf8)
++  AppContext.store = try DictionaryStore(baseURL: fixture, userURL: temp.appendingPathComponent("paging-user.json"))
++  controller.activateServer(client)
++  // The preceding pass-through checks left this input session in English.
++  _ = key(56, "", type: .flagsChanged, flags: .shift)
++  _ = key(56, "", type: .flagsChanged)
++  func paging(_ previous: Bool, _ next: Bool, _ message: String) {
++   let window = NSApplication.shared.windows.first { $0.accessibilityIdentifier() == "soumao.candidates" && $0.isVisible }!
++   let views = (window.contentView as! NSStackView).arrangedSubviews
++   let labels = views.compactMap { $0 as? NSTextField }.map { $0.stringValue }
++   check(labels == (previous ? ["◀"] : []) + (next ? ["▶"] : []), message)
++  }
++  _ = key(0, "a")
++  paging(false, true, "first page only shows next triangle")
++  _ = key(30, "]")
++  paging(true, true, "middle page shows both triangles")
++  _ = key(30, "]")
++  paging(true, false, "partial last page only shows previous triangle")
++  _ = key(30, "]")
++  paging(true, false, "next at last page preserves previous triangle")
++  _ = key(33, "[")
++  paging(true, true, "previous from last page restores both triangles")
++  _ = key(33, "[")
++  paging(false, true, "previous returns to first page")
++  _ = key(30, "]")
++  let committedBefore = client.inserted
++  _ = key(18, "1")
++  check(client.inserted == committedBefore + "候选6", "number selection on page two uses the current page")
++  _ = key(11, "b")
++  paging(false, false, "exactly five candidates has no triangles")
++  _ = key(53, "")
++  _ = key(8, "c")
++  _ = key(30, "]")
++  paging(true, false, "full last page has no next triangle")
++  _ = key(51, "\u{8}")
++  _ = key(0, "a")
++  paging(false, true, "editing code resets pagination")
++  _ = key(53, "")
++  _ = key(6, "z")
++  paging(false, true, "wildcard matches show pagination")
++  _ = key(53, "")
++  let pinyinFixture = temp.appendingPathComponent("pinyin.tsv")
++  try ("pinyin\tword\trank\n" + (1...12).map { "ni\t拼音\($0)\t\($0)" }.joined(separator: "\n")).write(to: pinyinFixture, atomically: true, encoding: .utf8)
++  AppContext.pinyin = try PinyinDictionary(url: pinyinFixture)
++  _ = key(59, "", type: .flagsChanged, flags: .control)
++  _ = key(59, "", type: .flagsChanged)
++  _ = key(45, "n")
++  _ = key(34, "i")
++  paging(false, true, "temporary pinyin first page shows next triangle")
++  _ = key(30, "]")
++  paging(true, true, "temporary pinyin middle page shows both triangles")
++  controller.deactivateServer(client)
+   print("PASS: \(checks) IMK client boundary checks")
+  }
+ }
+diff --git a/Tests/PreferencesSmoke.swift b/Tests/PreferencesSmoke.swift
+index 7ca266c..886435f 100644
+--- a/Tests/PreferencesSmoke.swift
++++ b/Tests/PreferencesSmoke.swift
+@@ -157,12 +157,15 @@ import AppKit
+         }
+         let candidate = CandidatePanel()
+         var chosen = 0
+-        candidate.show(candidates: [InputCandidate(word: "工", code: "a", completion: false)] + Array(store.matchingCandidates(for: "lwt").prefix(4)), anchor: NSRect(x: 100, y: 100, width: 1, height: 20)) { chosen = $0 }
++        candidate.show(candidates: [InputCandidate(word: "工", code: "a", completion: false)] + Array(store.matchingCandidates(for: "lwt").prefix(4)), hasNextPage: true, anchor: NSRect(x: 100, y: 100, width: 1, height: 20)) { chosen = $0 }
+         settle()
+         let candidateWindow = app.windows.first { $0.accessibilityIdentifier() == "soumao.candidates" }!
+         let candidates = candidateWindow.contentView as! NSStackView
+         check(candidates.orientation == .horizontal, "candidates arranged horizontally")
+-        check(candidates.arrangedSubviews.count == 5 && candidates.arrangedSubviews.allSatisfy { $0 is NSButton }, "only five candidate buttons, no title/code/paging labels")
++        check(candidates.arrangedSubviews.compactMap { $0 as? NSButton }.count == 5,
++              "paging indicator preserves five candidate buttons")
++        check((candidates.arrangedSubviews.last as? NSTextField)?.stringValue == "▶",
++              "next-page triangle follows the candidates")
+         check(!candidateWindow.canBecomeKey, "candidate window does not steal input focus")
+         let keyWindow = app.keyWindow
+         let overlay = NSPanel(contentRect: candidateWindow.frame.insetBy(dx: -8, dy: -8),
+@@ -187,7 +190,7 @@ import AppKit
+               "topmost candidate preserves the current input focus")
+         check(candidateWindow.collectionBehavior.contains([.canJoinAllSpaces, .fullScreenAuxiliary]),
+               "candidate supports all Spaces and fullscreen clients")
+-        let buttons = candidates.arrangedSubviews as! [NSButton]
++        let buttons = candidates.arrangedSubviews.compactMap { $0 as? NSButton }
+         check(zip(buttons, buttons.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX && abs($0.frame.midY - $1.frame.midY) < 1 }, "candidate buttons fit one row without overlap")
+         check(buttons[0].title == "1 工", "exact candidate has no code suffix")
+         check(buttons[1].title == "2 输入(lwty)", "completion candidate shows full code suffix")
+@@ -209,13 +212,23 @@ import AppKit
+         let screen = NSScreen.main!.visibleFrame
+         candidate.hide()
+         check(!candidateWindow.isVisible, "topmost candidate hides when composition ends")
+-        candidate.show(candidates: Array(repeating: InputCandidate(word: String(repeating: "长词", count: 32), code: "aaaa", completion: true), count: 5), anchor: NSRect(x: screen.maxX - 1, y: screen.minY, width: 1, height: 20)) { _ in }
++        candidate.show(candidates: Array(repeating: InputCandidate(word: String(repeating: "长词", count: 32), code: "aaaa", completion: true), count: 5), hasPreviousPage: true, hasNextPage: true, anchor: NSRect(x: screen.maxX - 1, y: screen.minY, width: 1, height: 20)) { _ in }
+         settle()
+         overlay.setFrame(candidateWindow.frame.insetBy(dx: -8, dy: -8), display: true)
+         overlay.orderFrontRegardless()
+         settle()
+         check(candidateIsAboveOverlay(), "candidate remains topmost after hiding and showing again")
+         check(screen.contains(candidateWindow.frame), "long candidates stay inside screen edges")
++        check((candidates.arrangedSubviews.first as? NSTextField)?.stringValue == "◀" &&
++              (candidates.arrangedSubviews.last as? NSTextField)?.stringValue == "▶",
++              "both triangles remain visible around long candidates")
++        check(candidates.arrangedSubviews.allSatisfy { candidates.bounds.contains($0.frame) } &&
++              zip(candidates.arrangedSubviews, candidates.arrangedSubviews.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX },
++              "long candidates and paging triangles fit without overlap")
++        if let bitmap = candidates.bitmapImageRepForCachingDisplay(in: candidates.bounds) {
++            candidates.cacheDisplay(in: candidates.bounds, to: bitmap)
++            try bitmap.representation(using: .png, properties: [:])?.write(to: build.appendingPathComponent("candidates-paging-long.png"))
++        }
+         candidate.show(candidates: [], anchor: .zero) { _ in }
+         check(!candidateWindow.isVisible, "no-match candidate window hidden")
+         overlay.orderOut(nil)
+@@ -228,6 +241,27 @@ import AppKit
+         check(toastWindow.isVisible && !toastWindow.canBecomeKey && toastWindow.ignoresMouseEvents, "mode toast is visible and never steals input")
+         let toastLabel = toastWindow.contentView!.subviews.first as! NSTextField
+         check(toastLabel.stringValue == "中文", "toast displays Chinese state")
++        let toastBackground = toastWindow.contentView!
++        check(!toastWindow.isOpaque && toastWindow.backgroundColor.alphaComponent == 0 && !toastBackground.isOpaque,
++              "mode toast window and content preserve transparency")
++        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
++            toastWindow.appearance = NSAppearance(named: appearance)
++            settle()
++            // Capture the Window Server output: cacheDisplay alone misses the
++            // rectangular backing that NSVisualEffectView can add at composition.
++            guard let image = CGWindowListCreateImage(.null, .optionIncludingWindow,
++                CGWindowID(toastWindow.windowNumber), [.boundsIgnoreFraming, .bestResolution]) else {
++                fatalError("Window Server capture unavailable; screen recording permission is required")
++            }
++            let bitmap = NSBitmapImageRep(cgImage: image)
++            let w = bitmap.pixelsWide, h = bitmap.pixelsHigh
++            check([(1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)].allSatisfy {
++                bitmap.colorAt(x: $0.0, y: $0.1)!.alphaComponent < 0.01
++            }, "mode toast rounded corners are transparent in \(appearance.rawValue)")
++            check(bitmap.colorAt(x: w / 2, y: 6)!.alphaComponent > 0.8,
++                  "mode toast keeps a visible background inside the rounded shape")
++            try bitmap.representation(using: .png, properties: [:])!.write(to: build.appendingPathComponent("mode-toast-\(appearance.rawValue).png"))
++        }
+         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.45))
+         toast.show(title: "ABC", owner: otherOwner)
+         toast.hide(owner: owner)
+@@ -236,6 +270,6 @@ import AppKit
+         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+         check(!toastWindow.isVisible, "toast automatically dismisses")
+         print("PASS: \(checks) real AppKit preferences and candidate checks; local user data: \(userURL.path)")
+-        print("Rendering: native NSWindow with NSView.cacheDisplay bitmap, not a system screenshot or IMK integration test.")
++        print("Rendering: native NSWindow; candidate/preferences view bitmaps and mode-toast Window Server captures.")
+     }
+ }
+diff --git a/scripts/build.sh b/scripts/build.sh
+index 6abd69f..fde2263 100755
+--- a/scripts/build.sh
++++ b/scripts/build.sh
+@@ -7,7 +7,7 @@ SDK="$(/usr/bin/xcrun --sdk macosx --show-sdk-path)"
+ BUILD="$ROOT/build"
+ APP="$BUILD/SoumaoWubi.app"
+ STAGE="$BUILD/package-root"
+-PACKAGE="$ROOT/搜猫五笔-1.3.3.pkg"
++PACKAGE="$ROOT/搜猫五笔-1.3.4.pkg"
+ COMPONENT="$BUILD/SoumaoWubi-component.pkg"
+ mkdir -p "$BUILD" "$BUILD/module-cache" "$APP/Contents/MacOS" "$APP/Contents/Resources"
+ export CLANG_MODULE_CACHE_PATH="$BUILD/module-cache"
+@@ -46,7 +46,7 @@ mkdir -p "$STAGE/Library/Input Methods"
+ /usr/libexec/PlistBuddy -c 'Add :0:BundleIsRelocatable bool false' "$BUILD/components.plist"
+ /usr/libexec/PlistBuddy -c 'Set :0:BundleOverwriteAction upgrade' "$BUILD/components.plist"
+ /usr/bin/pkgbuild --root "$STAGE" --component-plist "$BUILD/components.plist" \
+-    --identifier com.soumao.inputmethod.Wubi.pkg --version 1.3.3 --install-location / \
++    --identifier com.soumao.inputmethod.Wubi.pkg --version 1.3.4 --install-location / \
+     --ownership recommended --scripts "$ROOT/scripts/package-scripts" "$COMPONENT"
+ /usr/bin/productbuild --distribution "$ROOT/Resources/Distribution.xml" \
+     --resources "$ROOT/Resources/Installer" --package-path "$BUILD" "$PACKAGE"

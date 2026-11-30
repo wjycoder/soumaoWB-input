@@ -27,7 +27,8 @@ final class CandidatePanel {
   panel.contentView = stack
  }
  func hide() { panel.orderOut(nil); selection = nil }
- func show(candidates: [InputCandidate], anchor: NSRect, selection: @escaping (Int) -> Void) {
+ func show(candidates: [InputCandidate], hasPreviousPage: Bool = false, hasNextPage: Bool = false,
+           anchor: NSRect, selection: @escaping (Int) -> Void) {
   guard !candidates.isEmpty else { hide(); return }
   self.selection = selection
   for view in stack.arrangedSubviews { stack.removeArrangedSubview(view); view.removeFromSuperview() }
@@ -48,7 +49,20 @@ final class CandidatePanel {
    button.setAccessibilityIdentifier("soumao.candidate.\(index + 1)")
    buttons.append(button)
   }
-  let spacing = CGFloat(buttons.count - 1) * stack.spacing + 24
+  func pageIndicator(_ title: String, label: String, identifier: String) -> NSTextField {
+   let indicator = NSTextField(labelWithString: title)
+   indicator.font = .systemFont(ofSize: 12)
+   indicator.textColor = .secondaryLabelColor
+   indicator.alignment = .center
+   indicator.setAccessibilityLabel(label)
+   indicator.setAccessibilityIdentifier(identifier)
+   indicator.widthAnchor.constraint(equalToConstant: 14).isActive = true
+   return indicator
+  }
+  let previous = hasPreviousPage ? pageIndicator("◀", label: "有上一页", identifier: "soumao.page.previous") : nil
+  let next = hasNextPage ? pageIndicator("▶", label: "有下一页", identifier: "soumao.page.next") : nil
+  let indicatorCount = (hasPreviousPage ? 1 : 0) + (hasNextPage ? 1 : 0)
+  let spacing = CGFloat(buttons.count + indicatorCount - 1) * stack.spacing + 24 + CGFloat(indicatorCount) * 14
   let available = max(1, bounds.width - spacing)
   let naturalWidths = buttons.map { $0.intrinsicContentSize.width + 4 }
   // Allocate spare width to long phrases without letting the window leave screen.
@@ -59,10 +73,12 @@ final class CandidatePanel {
    widths[index] = min(naturalWidths[index], remaining / CGFloat(unassigned))
    remaining -= widths[index]
   }
+  if let previous { stack.addArrangedSubview(previous) }
   for (index, button) in buttons.enumerated() {
    button.widthAnchor.constraint(equalToConstant: widths[index]).isActive = true
    stack.addArrangedSubview(button)
   }
+  if let next { stack.addArrangedSubview(next) }
   let width = min(bounds.width, widths.reduce(0, +) + spacing)
   let height: CGFloat = 44
   let x = max(bounds.minX, min(anchor.minX, bounds.maxX - width))

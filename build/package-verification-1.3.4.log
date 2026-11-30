@@ -1,0 +1,25 @@
+PASS: package app file list matches build output
+PASS: byte-identical Contents/Info.plist
+PASS: byte-identical Contents/MacOS/SoumaoWubi
+PASS: byte-identical Contents/Resources/Soumao.icns
+PASS: byte-identical Contents/Resources/SoumaoMenu.tiff
+PASS: byte-identical Contents/Resources/en.lproj/InfoPlist.strings
+PASS: byte-identical Contents/Resources/pinyin.tsv
+PASS: byte-identical Contents/Resources/wubi.tsv
+PASS: byte-identical Contents/Resources/zh-Hans.lproj/InfoPlist.strings
+PASS: byte-identical Contents/_CodeSignature/CodeResources
+PASS: app version 1.3.4, build 7
+PASS: minimum macOS 14
+PASS: universal arm64 and x86_64 executable: x86_64 arm64
+PASS: packaged app strict code signature verifies
+/Users/wangjingyan/workspace/qyst/tmp/tmp/build/package-check-1.3.4/SoumaoWubi-component.pkg/Payload/Library/Input Methods/SoumaoWubi.app: valid on disk
+/Users/wangjingyan/workspace/qyst/tmp/tmp/build/package-check-1.3.4/SoumaoWubi-component.pkg/Payload/Library/Input Methods/SoumaoWubi.app: satisfies its Designated Requirement
+PASS: component version, identifier and system install location
+PASS: bundle installs to /Library/Input Methods/SoumaoWubi.app
+PASS: bundle is upgraded without relocation
+PASS: distribution version
+PASS: distribution supports arm64 and x86_64
+PASS: postinstall matches source
+PASS: installer README matches source
+SIZE: 2779033 bytes
+SHA256: 4065f1600fa92186819deb225d0fb579cd60ee750700f23bc46e50d7ad3ccce0

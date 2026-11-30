@@ -150,7 +150,7 @@ final class PreferencesController: NSWindowController, NSTableViewDataSource, NS
         let (view, stack) = page()
         stack.addArrangedSubview(heading("搜猫五笔", size: 28))
         stack.addArrangedSubview(note("独立开发的 macOS 原生五笔输入法"))
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.3"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.4"
         stack.addArrangedSubview(note("版本 \(version) · 完全离线"))
         addSpace(16, to: stack)
         stack.addArrangedSubview(heading("你的词库，由你决定", size: 16))

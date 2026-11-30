@@ -71,8 +71,11 @@ final class SoumaoInputController: IMKInputController {
   var rect = NSRect.zero
   _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &rect)
   if rect == .zero { rect = NSRect(origin: NSEvent.mouseLocation, size: NSSize(width: 1, height: 20)) }
-  let candidates = Array(matches(for: code).dropFirst(input.composition.page * input.composition.pageSize).prefix(input.composition.pageSize))
-  panel.show(candidates: candidates, anchor: rect) { [weak self] number in
+  let matches = matches(for: code)
+  let offset = input.composition.page * input.composition.pageSize
+  let candidates = Array(matches.dropFirst(offset).prefix(input.composition.pageSize))
+  panel.show(candidates: candidates, hasPreviousPage: input.composition.page > 0,
+             hasNextPage: offset + input.composition.pageSize < matches.count, anchor: rect) { [weak self] number in
    guard let self, let client = self.lastClient else { return }
    let lookup = self.currentLookup()
    let result = self.input.select(.digit(number), lookup: lookup)

@@ -157,12 +157,15 @@ import AppKit
         }
         let candidate = CandidatePanel()
         var chosen = 0
-        candidate.show(candidates: [InputCandidate(word: "工", code: "a", completion: false)] + Array(store.matchingCandidates(for: "lwt").prefix(4)), anchor: NSRect(x: 100, y: 100, width: 1, height: 20)) { chosen = $0 }
+        candidate.show(candidates: [InputCandidate(word: "工", code: "a", completion: false)] + Array(store.matchingCandidates(for: "lwt").prefix(4)), hasNextPage: true, anchor: NSRect(x: 100, y: 100, width: 1, height: 20)) { chosen = $0 }
         settle()
         let candidateWindow = app.windows.first { $0.accessibilityIdentifier() == "soumao.candidates" }!
         let candidates = candidateWindow.contentView as! NSStackView
         check(candidates.orientation == .horizontal, "candidates arranged horizontally")
-        check(candidates.arrangedSubviews.count == 5 && candidates.arrangedSubviews.allSatisfy { $0 is NSButton }, "only five candidate buttons, no title/code/paging labels")
+        check(candidates.arrangedSubviews.compactMap { $0 as? NSButton }.count == 5,
+              "paging indicator preserves five candidate buttons")
+        check((candidates.arrangedSubviews.last as? NSTextField)?.stringValue == "▶",
+              "next-page triangle follows the candidates")
         check(!candidateWindow.canBecomeKey, "candidate window does not steal input focus")
         let keyWindow = app.keyWindow
         let overlay = NSPanel(contentRect: candidateWindow.frame.insetBy(dx: -8, dy: -8),
@@ -187,7 +190,7 @@ import AppKit
               "topmost candidate preserves the current input focus")
         check(candidateWindow.collectionBehavior.contains([.canJoinAllSpaces, .fullScreenAuxiliary]),
               "candidate supports all Spaces and fullscreen clients")
-        let buttons = candidates.arrangedSubviews as! [NSButton]
+        let buttons = candidates.arrangedSubviews.compactMap { $0 as? NSButton }
         check(zip(buttons, buttons.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX && abs($0.frame.midY - $1.frame.midY) < 1 }, "candidate buttons fit one row without overlap")
         check(buttons[0].title == "1 工", "exact candidate has no code suffix")
         check(buttons[1].title == "2 输入(lwty)", "completion candidate shows full code suffix")
@@ -209,13 +212,23 @@ import AppKit
         let screen = NSScreen.main!.visibleFrame
         candidate.hide()
         check(!candidateWindow.isVisible, "topmost candidate hides when composition ends")
-        candidate.show(candidates: Array(repeating: InputCandidate(word: String(repeating: "长词", count: 32), code: "aaaa", completion: true), count: 5), anchor: NSRect(x: screen.maxX - 1, y: screen.minY, width: 1, height: 20)) { _ in }
+        candidate.show(candidates: Array(repeating: InputCandidate(word: String(repeating: "长词", count: 32), code: "aaaa", completion: true), count: 5), hasPreviousPage: true, hasNextPage: true, anchor: NSRect(x: screen.maxX - 1, y: screen.minY, width: 1, height: 20)) { _ in }
         settle()
         overlay.setFrame(candidateWindow.frame.insetBy(dx: -8, dy: -8), display: true)
         overlay.orderFrontRegardless()
         settle()
         check(candidateIsAboveOverlay(), "candidate remains topmost after hiding and showing again")
         check(screen.contains(candidateWindow.frame), "long candidates stay inside screen edges")
+        check((candidates.arrangedSubviews.first as? NSTextField)?.stringValue == "◀" &&
+              (candidates.arrangedSubviews.last as? NSTextField)?.stringValue == "▶",
+              "both triangles remain visible around long candidates")
+        check(candidates.arrangedSubviews.allSatisfy { candidates.bounds.contains($0.frame) } &&
+              zip(candidates.arrangedSubviews, candidates.arrangedSubviews.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX },
+              "long candidates and paging triangles fit without overlap")
+        if let bitmap = candidates.bitmapImageRepForCachingDisplay(in: candidates.bounds) {
+            candidates.cacheDisplay(in: candidates.bounds, to: bitmap)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: build.appendingPathComponent("candidates-paging-long.png"))
+        }
         candidate.show(candidates: [], anchor: .zero) { _ in }
         check(!candidateWindow.isVisible, "no-match candidate window hidden")
         overlay.orderOut(nil)
@@ -228,6 +241,27 @@ import AppKit
         check(toastWindow.isVisible && !toastWindow.canBecomeKey && toastWindow.ignoresMouseEvents, "mode toast is visible and never steals input")
         let toastLabel = toastWindow.contentView!.subviews.first as! NSTextField
         check(toastLabel.stringValue == "中文", "toast displays Chinese state")
+        let toastBackground = toastWindow.contentView!
+        check(!toastWindow.isOpaque && toastWindow.backgroundColor.alphaComponent == 0 && !toastBackground.isOpaque,
+              "mode toast window and content preserve transparency")
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            toastWindow.appearance = NSAppearance(named: appearance)
+            settle()
+            // Capture the Window Server output: cacheDisplay alone misses the
+            // rectangular backing that NSVisualEffectView can add at composition.
+            guard let image = CGWindowListCreateImage(.null, .optionIncludingWindow,
+                CGWindowID(toastWindow.windowNumber), [.boundsIgnoreFraming, .bestResolution]) else {
+                fatalError("Window Server capture unavailable; screen recording permission is required")
+            }
+            let bitmap = NSBitmapImageRep(cgImage: image)
+            let w = bitmap.pixelsWide, h = bitmap.pixelsHigh
+            check([(1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)].allSatisfy {
+                bitmap.colorAt(x: $0.0, y: $0.1)!.alphaComponent < 0.01
+            }, "mode toast rounded corners are transparent in \(appearance.rawValue)")
+            check(bitmap.colorAt(x: w / 2, y: 6)!.alphaComponent > 0.8,
+                  "mode toast keeps a visible background inside the rounded shape")
+            try bitmap.representation(using: .png, properties: [:])!.write(to: build.appendingPathComponent("mode-toast-\(appearance.rawValue).png"))
+        }
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.45))
         toast.show(title: "ABC", owner: otherOwner)
         toast.hide(owner: owner)
@@ -236,6 +270,6 @@ import AppKit
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
         check(!toastWindow.isVisible, "toast automatically dismisses")
         print("PASS: \(checks) real AppKit preferences and candidate checks; local user data: \(userURL.path)")
-        print("Rendering: native NSWindow with NSView.cacheDisplay bitmap, not a system screenshot or IMK integration test.")
+        print("Rendering: native NSWindow; candidate/preferences view bitmaps and mode-toast Window Server captures.")
     }
 }

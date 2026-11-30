@@ -74,6 +74,62 @@ final class RecordingClient: NSObject, IMKTextInput {
   let mouse = NSEvent.mouseEvent(with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)!
   check(!controller.handle(mouse, client: client), "mouse is passed through without key-only access")
   controller.deactivateServer(client)
+  let fixture = temp.appendingPathComponent("paging.tsv")
+  let rows = [("a", 12), ("b", 5), ("c", 10)].flatMap { code, count in
+   (1...count).map { "\(code)\t候选\($0)\t\($0)\tfull" }
+  }
+  try ("code\tword\trank\tkind\n" + rows.joined(separator: "\n")).write(to: fixture, atomically: true, encoding: .utf8)
+  AppContext.store = try DictionaryStore(baseURL: fixture, userURL: temp.appendingPathComponent("paging-user.json"))
+  controller.activateServer(client)
+  // The preceding pass-through checks left this input session in English.
+  _ = key(56, "", type: .flagsChanged, flags: .shift)
+  _ = key(56, "", type: .flagsChanged)
+  func paging(_ previous: Bool, _ next: Bool, _ message: String) {
+   let window = NSApplication.shared.windows.first { $0.accessibilityIdentifier() == "soumao.candidates" && $0.isVisible }!
+   let views = (window.contentView as! NSStackView).arrangedSubviews
+   let labels = views.compactMap { $0 as? NSTextField }.map { $0.stringValue }
+   check(labels == (previous ? ["◀"] : []) + (next ? ["▶"] : []), message)
+  }
+  _ = key(0, "a")
+  paging(false, true, "first page only shows next triangle")
+  _ = key(30, "]")
+  paging(true, true, "middle page shows both triangles")
+  _ = key(30, "]")
+  paging(true, false, "partial last page only shows previous triangle")
+  _ = key(30, "]")
+  paging(true, false, "next at last page preserves previous triangle")
+  _ = key(33, "[")
+  paging(true, true, "previous from last page restores both triangles")
+  _ = key(33, "[")
+  paging(false, true, "previous returns to first page")
+  _ = key(30, "]")
+  let committedBefore = client.inserted
+  _ = key(18, "1")
+  check(client.inserted == committedBefore + "候选6", "number selection on page two uses the current page")
+  _ = key(11, "b")
+  paging(false, false, "exactly five candidates has no triangles")
+  _ = key(53, "")
+  _ = key(8, "c")
+  _ = key(30, "]")
+  paging(true, false, "full last page has no next triangle")
+  _ = key(51, "\u{8}")
+  _ = key(0, "a")
+  paging(false, true, "editing code resets pagination")
+  _ = key(53, "")
+  _ = key(6, "z")
+  paging(false, true, "wildcard matches show pagination")
+  _ = key(53, "")
+  let pinyinFixture = temp.appendingPathComponent("pinyin.tsv")
+  try ("pinyin\tword\trank\n" + (1...12).map { "ni\t拼音\($0)\t\($0)" }.joined(separator: "\n")).write(to: pinyinFixture, atomically: true, encoding: .utf8)
+  AppContext.pinyin = try PinyinDictionary(url: pinyinFixture)
+  _ = key(59, "", type: .flagsChanged, flags: .control)
+  _ = key(59, "", type: .flagsChanged)
+  _ = key(45, "n")
+  _ = key(34, "i")
+  paging(false, true, "temporary pinyin first page shows next triangle")
+  _ = key(30, "]")
+  paging(true, true, "temporary pinyin middle page shows both triangles")
+  controller.deactivateServer(client)
   print("PASS: \(checks) IMK client boundary checks")
  }
 }
